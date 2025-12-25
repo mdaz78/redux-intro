@@ -1,6 +1,6 @@
 export const initialStateAccount = {
   balance: 0,
-  loanAmount: 0,
+  loan: 0,
   loanPurpose: '',
 };
 

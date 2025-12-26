@@ -2,6 +2,7 @@ export const initialStateAccount = {
   balance: 0,
   loan: 0,
   loanPurpose: '',
+  isLoading: false,
 };
 
 const accountReducer = (state = initialStateAccount, action) => {
@@ -10,7 +11,15 @@ const accountReducer = (state = initialStateAccount, action) => {
       return {
         ...state,
         balance: state.balance + action.payload,
+        isLoading: false,
       };
+
+    case 'account/convertingCurrency': {
+      return {
+        ...state,
+        isLoading: true,
+      };
+    }
 
     case 'account/withdraw':
       return {
@@ -46,8 +55,24 @@ const accountReducer = (state = initialStateAccount, action) => {
 };
 
 // Action Creators -> Amount
-export function deposit(amount) {
-  return { type: 'account/deposit', payload: amount };
+export function deposit(amount, currency) {
+  if (currency === 'USD') {
+    return { type: 'account/deposit', payload: amount };
+  }
+
+  return async (dispatch, getState) => {
+    dispatch({ type: 'account/convertingCurrency' });
+    const response = await fetch(
+      `https://api.frankfurter.app/latest?amount=${amount}&from=${currency}&to=USD`
+    );
+    const data = await response.json();
+    const converted = data.rates.USD;
+
+    dispatch({
+      type: 'account/deposit',
+      payload: converted,
+    });
+  };
 }
 
 export function withdraw(amount) {
